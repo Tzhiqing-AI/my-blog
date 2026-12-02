@@ -1,0 +1,40 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ category.name }} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+    <h1>分类：{{ category.name }}</h1>
+    
+    {% for article in page_obj %}
+        <div class="article-item">
+            <h2 class="article-title"><a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a></h2>
+            <div class="article-meta">
+                <span>作者：{{ article.author.username }}</span>
+                <span>发布时间：{{ article.created_at|date:"Y-m-d" }}</span>
+                <span>阅读量：{{ article.view_count }}</span>
+            </div>
+            <div class="article-summary">{{ article.summary }}</div>
+            <a href="{% url 'article_detail' article.slug %}" class="read-more">阅读更多</a>
+        </div>
+    {% empty %}
+        <p>该分类下暂无文章</p>
+    {% endfor %}
+    
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">上一页</a>
+        {% endif %}
+        
+        {% for page in page_obj.paginator.page_range %}
+            {% if page == page_obj.number %}
+                <span class="current">{{ page }}</span>
+            {% else %}
+                <a href="?page={{ page }}">{{ page }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">下一页</a>
+        {% endif %}
+    </div>
+{% endblock %}

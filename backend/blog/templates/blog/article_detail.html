@@ -1,0 +1,72 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}{{ article.title }} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+    <h1>{{ article.title }}</h1>
+    <div class="article-meta">
+        <span>作者：{{ article.author.username }}</span>
+        <span>发布时间：{{ article.created_at|date:"Y-m-d H:i" }}</span>
+        {% if article.category %}
+            <span>分类：<a href="{% url 'category_list' article.category.slug %}">{{ article.category.name }}</a></span>
+        {% endif %}
+        {% if article.tags.all %}
+            <span>标签：
+                {% for tag in article.tags.all %}
+                    <a href="{% url 'tag_list' tag.slug %}">{{ tag.name }}</a>
+                    {% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </span>
+        {% endif %}
+        <span>阅读量：{{ article.view_count }}</span>
+    </div>
+    
+    {% if article.cover_image %}
+        <div class="article-cover">
+            <img src="{{ article.cover_image.url }}" alt="{{ article.title }}" style="max-width: 100%; height: auto; margin: 1rem 0;">
+        </div>
+    {% endif %}
+    
+    <div class="article-content">
+        {{ article.content_html|safe }}
+    </div>
+    
+    <div class="article-comments">
+        <h3>评论</h3>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' article.id %}">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="content">发表评论：</label>
+                    <textarea name="content" id="content" rows="4" class="form-control" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">提交评论</button>
+            </form>
+        {% else %}
+            <p>请<a href="{% url 'login' %}">登录</a>后发表评论</p>
+        {% endif %}
+        
+        <div class="comments-list">
+            {% for comment in article.comments.all %}
+              {% if comment.status == 'approved' %}
+                <div class="comment-item">
+                    <div class="comment-meta">
+                        <span>{{ comment.author.username }}</span>
+                        <span>{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    <div class="comment-content">
+                        {{ comment.content }}
+                    </div>
+                    {% if user.is_authenticated %}
+                        <div class="comment-reply">
+                            <a href="#">回复</a>
+                        </div>
+                    {% endif %}
+                </div>
+              {% endif %}
+            {% empty %}
+                <p>暂无评论</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

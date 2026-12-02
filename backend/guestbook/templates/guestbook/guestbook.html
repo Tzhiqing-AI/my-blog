@@ -1,0 +1,164 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}留言板 - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+    <h1>留言板</h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="guestbook-form">
+        <h2>发表留言</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="content">留言内容：</label>
+                <textarea name="content" id="content" rows="5" class="form-control"></textarea>
+            </div>
+            {% if user.is_authenticated %}
+                <button type="submit" class="btn btn-primary">提交留言</button>
+            {% else %}
+                <p>请先 <a href="{% url 'login' %}">登录</a> 后再留言</p>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div class="guestbook-messages">
+        <h2>留言列表</h2>
+        {% if messages_list %}
+            {% for message in messages_list %}
+                <div class="message-item">
+                    <div class="message-header">
+                        <span class="message-author">{{ message.author.username }}</span>
+                        <span class="message-time">{{ message.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                    <div class="message-content">{{ message.content }}</div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>暂无留言</p>
+        {% endif %}
+    </div>
+    
+    <style>
+        .guestbook-form {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .guestbook-form h2 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            resize: vertical;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 2px rgba(255, 107, 107, 0.2);
+        }
+        
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background-color: #333;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #ff6b6b;
+        }
+        
+        .guestbook-messages h2 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .message-item {
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .message-author {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .message-time {
+            font-size: 0.875rem;
+            color: #666;
+        }
+        
+        .message-content {
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .alert {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .guestbook-form,
+            .message-item {
+                padding: 1rem;
+            }
+        }
+    </style>
+{% endblock %}

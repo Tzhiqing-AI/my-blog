@@ -1,0 +1,60 @@
+# 一键部署：docker compose up -d --build
+# 访问 http://localhost:8080（后台 http://localhost:8080/admin，默认账号 admin/admin123456）
+#
+# 可选环境变量（复制 .env.example 到 .env 再改）：
+#   SITE_NAME      站点名
+#   OAUTH_*        社交登录 key
+#   EMAIL_*        邮件（评论回复通知）
+#   INDEXNOW_KEY   搜索引擎收录推送
+#   PORT           对外端口（默认 8080）
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      - DEBUG=${DEBUG:-False}
+      - SITE_NAME=${SITE_NAME:-My Blog}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-*}
+      - DB_PATH=/data/db.sqlite3
+      - MEDIA_ROOT=/data/media
+      - STATIC_ROOT=/data/static
+      - WHOOSH_INDEX_PATH=/data/whoosh_index
+      - OAUTH_RETURN_URL=${OAUTH_RETURN_URL:-/login}
+      - OAUTH_GITHUB_CLIENT_ID=${OAUTH_GITHUB_CLIENT_ID:-}
+      - OAUTH_GITHUB_SECRET=${OAUTH_GITHUB_SECRET:-}
+      - OAUTH_GOOGLE_CLIENT_ID=${OAUTH_GOOGLE_CLIENT_ID:-}
+      - OAUTH_GOOGLE_SECRET=${OAUTH_GOOGLE_SECRET:-}
+      - OAUTH_WEIBO_CLIENT_ID=${OAUTH_WEIBO_CLIENT_ID:-}
+      - OAUTH_WEIBO_SECRET=${OAUTH_WEIBO_SECRET:-}
+      - OAUTH_WEIXIN_CLIENT_ID=${OAUTH_WEIXIN_CLIENT_ID:-}
+      - OAUTH_WEIXIN_SECRET=${OAUTH_WEIXIN_SECRET:-}
+      - EMAIL_HOST=${EMAIL_HOST:-}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_HOST_USER=${EMAIL_HOST_USER:-}
+      - EMAIL_HOST_PASSWORD=${EMAIL_HOST_PASSWORD:-}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - INDEXNOW_KEY=${INDEXNOW_KEY:-}
+      - SITE_URL=${SITE_URL:-http://localhost:8080}
+    volumes:
+      - data:/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args:
+        # 站点名：构建进 SPA。在仓库根 .env 里写 SITE_NAME=xxx 即可生效（compose 自动读）
+        VITE_SITE_NAME: ${SITE_NAME:-}
+    ports:
+      - "${PORT:-8080}:80"
+    volumes:
+      - data:/data
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  data:

@@ -1,0 +1,51 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}搜索结果 - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+    <h1>搜索结果</h1>
+    
+    {% if query %}
+        <p>您搜索的关键词是：<strong>{{ query }}</strong></p>
+        
+        {% if page_obj %}  
+            {% for article in page_obj %}
+                <div class="article-item">
+                    <h2 class="article-title"><a href="{% url 'article_detail' article.slug %}">{{ article.title }}</a></h2>
+                    <div class="article-meta">
+                        <span>作者：{{ article.author.username }}</span>
+                        <span>发布时间：{{ article.created_at|date:"Y-m-d" }}</span>
+                        {% if article.category %}
+                            <span>分类：<a href="{% url 'category_list' article.category.slug %}">{{ article.category.name }}</a></span>
+                        {% endif %}
+                        <span>阅读量：{{ article.view_count }}</span>
+                    </div>
+                    <div class="article-summary">{{ article.summary }}</div>
+                    <a href="{% url 'article_detail' article.slug %}" class="read-more">阅读更多</a>
+                </div>
+            {% endfor %}
+            
+            <div class="pagination">
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ query }}&page={{ page_obj.previous_page_number }}">上一页</a>
+                {% endif %}
+                
+                {% for page in page_obj.paginator.page_range %}
+                    {% if page == page_obj.number %}
+                        <span class="current">{{ page }}</span>
+                    {% else %}
+                        <a href="?q={{ query }}&page={{ page }}">{{ page }}</a>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <a href="?q={{ query }}&page={{ page_obj.next_page_number }}">下一页</a>
+                {% endif %}
+            </div>
+        {% else %}
+            <p>没有找到与"{{ query }}"相关的文章</p>
+        {% endif %}
+    {% else %}
+        <p>请输入搜索关键词</p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+# 核心框架
+Django==6.0.4
+djangorestframework==3.16.1
+djangorestframework-simplejwt==5.5.1
+
+# API 扩展
+django-filter==26.2
+django-cors-headers==4.9.0
+
+# 富文本 / Markdown / 内容清洗
+django-ckeditor==6.7.4
+Markdown==3.11.4
+bleach==6.2.0
+Pillow==11.1.0
+
+# 全文搜索（中英文混合分析）
+django-haystack==3.4.0
+Whoosh==2.7.4
+
+# 社交登录
+django-allauth==65.23.0
+
+# 邮件 / 缓存
+redis==7.3.0
+django-redis==7.0.0
+
+# 监控 / 配置
+sentry-sdk==3.0.2
+python-dotenv==1.2.2
+
+# HTTP 客户端（IndexNow 推送等）
+requests==2.34.2
+
+# 生产 WSGI
+gunicorn==27.0.1
+
+# MySQL 支持（可选，默认 SQLite 无需安装；Windows 上编译困难，Linux/macOS 可直接安装）
+# mysqlclient==2.2.7

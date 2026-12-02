@@ -1,0 +1,15 @@
+# 构建上下文 = 仓库根；挡掉本地生成物，避免打进镜像或拖慢构建
+.git
+.gitignore
+**/node_modules
+**/__pycache__
+**/*.pyc
+backend/db.sqlite3
+whoosh_index/
+media/
+static/
+staticfiles/
+.playwright-cli/
+**/.env
+**/.env.local
+*.log
